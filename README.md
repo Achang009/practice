@@ -14,10 +14,10 @@
 
 # 架構圖
 
-
 <img width="1073" height="792" alt="image" src="https://github.com/user-attachments/assets/8263724c-3826-438e-ae48-c84a5e67665e" />
 
 # 影片
 
 
+https://github.com/user-attachments/assets/4205391d-5cda-405b-b8c5-ad222921843a
 
