@@ -1,5 +1,7 @@
 # twoboardpingpon
 # 波形圖
+<img width="1003" height="511" alt="image" src="https://github.com/user-attachments/assets/4abbf0d4-0553-47d1-a4cb-319bb33f0e13" />
+
 # breakdown
 <img width="785" height="226" alt="image" src="https://github.com/user-attachments/assets/3561cd47-7e14-4806-ab3c-b8c49f23bf95" />
 
