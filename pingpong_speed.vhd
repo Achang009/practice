@@ -6,6 +6,7 @@ entity ping_pong is
     Port (
         i_clk, i_rst   : in  STD_LOGIC;
         i_btnL, i_btnR : in  STD_LOGIC;
+        i_btnS         : in  STD_LOGIC;   -- 新增：變速開關按鈕（按一下切換 變速/固定速度）
         o_led          : out STD_LOGIC_VECTOR (7 downto 0)
     );
 end ping_pong;
@@ -33,10 +34,16 @@ architecture Behavioral of ping_pong is
     signal btnL_reg, btnR_reg       : std_logic;
     signal btnL_pulse, btnR_pulse   : std_logic;
     signal lfsr        : STD_LOGIC_VECTOR(3 downto 0) := "1011"; -- 非零種子
-    signal speed_top   : STD_LOGIC_VECTOR(2 downto 0) := "100";  -- 預設中速
+    signal speed_top   : STD_LOGIC_VECTOR(2 downto 0) := "001";  -- 預設速度
     signal speed_cnt   : STD_LOGIC_VECTOR(2 downto 0) := (others => '0');
     signal move_tick   : STD_LOGIC;  -- '1' 代表本週期球需移動一格
     signal server      : STD_LOGIC_VECTOR(1 downto 0) := "00"; -- 發球權："00"=不限(第一球), "01"=左方, "10"=右方
+
+    -- 新增：變速開關
+    constant FIXED_SPEED : STD_LOGIC_VECTOR(2 downto 0) := "001";  -- 關閉變速時使用的固定速度（每 2 個 f_clk 移動一格）
+    signal btnS_reg    : std_logic;
+    signal speed_en    : std_logic := '1';  -- '1' = 變速, '0' = 固定速度
+    signal speed_eff   : STD_LOGIC_VECTOR(2 downto 0);  -- 實際使用的速度
 
 begin
 
@@ -69,12 +76,30 @@ begin
     btnR_pulse <= '1' when (i_btnR = '1' and btnR_reg = '0') else '0';
 
 
+    -- 2b. 變速開關（按一下切換一次，用 f_clk 取樣順便達到防彈跳效果）
+    p_speed_sw: process(f_clk, i_rst)
+    begin
+        if i_rst = '1' then
+            btnS_reg <= '0';
+            speed_en <= '1';            -- 重置後預設為變速模式
+        elsif rising_edge(f_clk) then
+            btnS_reg <= i_btnS;
+            if i_btnS = '1' and btnS_reg = '0' then
+                speed_en <= not speed_en;
+            end if;
+        end if;
+    end process;
+
+    -- 變速開啟：用 LFSR 算出的 speed_top；關閉：固定速度
+    speed_eff <= speed_top when speed_en = '1' else FIXED_SPEED;
+
+
     -- 3a. LFSR 亂數產生器
     p_lfsr: process(f_clk, i_rst)
     begin
         if i_rst = '1' then
             lfsr      <= "1011";
-            speed_top <= "100";
+            speed_top <= "001";
         elsif rising_edge(f_clk) then
             -- 觸發條件：進入 serve_L/serve_R 的那一拍，或擊球成功的那一拍，或球移動的那一拍
             if (state = wait_serve and (btnL_pulse = '1' or btnR_pulse = '1')) or
@@ -84,18 +109,15 @@ begin
                 lfsr(2) <= lfsr(3) xor lfsr(0);  -- tap
                 lfsr(1) <= lfsr(2);
                 lfsr(0) <= lfsr(1);
-                if lfsr(2 downto 0) = "000" then
-                    speed_top <= "111";  -- 8 ticks（最慢）
-                else
-                    speed_top <= lfsr(2 downto 0);  -- 1~7 ticks
-                end if;
+                -- 加快：只取 LFSR 低 2 位元，速度範圍 0~3（每 1~4 個 f_clk 移動一格）
+                speed_top <= '0' & lfsr(1 downto 0);
             end if;
         end if;
     end process;
 
 
     -- 3b. 變速計數器
-    -- 累計到 speed_top 才產生一個 move_tick
+    -- 累計到 speed_eff 才產生一個 move_tick（用 >= 判斷，中途切換模式也不會卡住）
     p_speed: process(f_clk, i_rst)
     begin
         if i_rst = '1' then
@@ -103,14 +125,14 @@ begin
         elsif rising_edge(f_clk) then
             if state /= play then
                 speed_cnt <= (others => '0');  -- 非 play 狀態重置
-            elsif speed_cnt >= speed_top then
+            elsif speed_cnt >= speed_eff then
                 speed_cnt <= (others => '0');
             else
                 speed_cnt <= speed_cnt + 1;
             end if;
         end if;
     end process;
-    move_tick <= '1' when (state = play and speed_cnt = speed_top) else '0';
+    move_tick <= '1' when (state = play and speed_cnt = speed_eff) else '0';
 
 
     -- 4. 主狀態機（時脈改用 i_clk）
