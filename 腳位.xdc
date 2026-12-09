@@ -23,5 +23,6 @@ set_property PACKAGE_PIN W22 [get_ports {o_led[2]}]
 set_property PACKAGE_PIN U19 [get_ports {o_led[1]}]
 set_property PACKAGE_PIN U14 [get_ports {o_led[0]}]
 
-set_property IOSTANDARD LVCMOS33 [get_ports i_btn_next]
-set_property PACKAGE_PIN H17 [get_ports i_btn_next]
+
+set_property IOSTANDARD LVCMOS33 [get_ports i_btnS]
+set_property PACKAGE_PIN H17 [get_ports i_btnS]
