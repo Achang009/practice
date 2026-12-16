@@ -20,6 +20,6 @@ set_property -dict { PACKAGE_PIN AA7  IOSTANDARD LVCMOS33 } [get_ports { o_green
 
 ## ---------- 藍色 (偶數腳用完，接奇數腳 39→) ----------
 set_property -dict { PACKAGE_PIN AB11 IOSTANDARD LVCMOS33 } [get_ports { o_blue[3] }]   ;# JA2 Pin 10  GPIO_15
-set_property -dict { PACKAGE_PIN AA11 IOSTANDARD LVCMOS33 } [get_ports { o_blue[2] }]   ;# JA2 Pin 8   GPIO_14
-set_property -dict { PACKAGE_PIN U4   IOSTANDARD LVCMOS33 } [get_ports { o_blue[1] }]   ;# JA2 Pin 37  GPIO_26
-set_property -dict { PACKAGE_PIN T6   IOSTANDARD LVCMOS33 } [get_ports { o_blue[0] }]   ;# JA2 Pin 35  GPIO_19
+set_property -dict { PACKAGE_PIN U4   IOSTANDARD LVCMOS33 } [get_ports { o_blue[2] }]   ;# JA2 Pin 37   GPIO_14
+set_property -dict { PACKAGE_PIN T6   IOSTANDARD LVCMOS33 } [get_ports { o_blue[1] }]   ;# JA2 Pin 35  GPIO_26
+set_property -dict { PACKAGE_PIN R6   IOSTANDARD LVCMOS33 } [get_ports { o_blue[0] }]   ;# JA2 Pin 33  GPIO_19
