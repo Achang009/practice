@@ -19,11 +19,7 @@ entity pong_vga is
         o_vsync       : out STD_LOGIC;                     -- 垂直同步信號
         o_red         : out STD_LOGIC_VECTOR(3 downto 0);  -- 紅色輸出
         o_green       : out STD_LOGIC_VECTOR(3 downto 0);  -- 綠色輸出
-        o_blue        : out STD_LOGIC_VECTOR(3 downto 0);  -- 藍色輸出
-
-        -- 分數輸出 (0~9，可接七段解碼器或另外的顯示模組)
-        o_score_left  : out STD_LOGIC_VECTOR(3 downto 0);
-        o_score_right : out STD_LOGIC_VECTOR(3 downto 0)
+        o_blue        : out STD_LOGIC_VECTOR(3 downto 0)   -- 藍色輸出
     );
 end pong_vga;
 
@@ -646,21 +642,7 @@ begin
     end process;
 
     ------------------------------------------------------------------
-    -- Process 17：分數輸出 
-    ------------------------------------------------------------------
-    process(i_clk, i_rst)
-    begin
-        if i_rst = '1' then
-            o_score_left  <= "0000";
-            o_score_right <= "0000";
-        elsif rising_edge(i_clk) then
-            o_score_left  <= STD_LOGIC_VECTOR(TO_UNSIGNED(score_left,  4));
-            o_score_right <= STD_LOGIC_VECTOR(TO_UNSIGNED(score_right, 4));
-        end if;
-    end process;
-
-    ------------------------------------------------------------------
-    -- Process 18：serve_cnt - 只負責發球前的倒數
+    -- Process 17：serve_cnt - 只負責發球前的倒數
     ------------------------------------------------------------------
     process(i_clk, i_rst)
     begin
@@ -679,8 +661,8 @@ begin
     end process;
 
     ------------------------------------------------------------------
-    -- Process 19：score_on - 判斷目前像素是否在分數的筆畫上
-    -- 先存進暫存器再給 Process 21 用，縮短組合邏輯路徑。
+    -- Process 18：score_on - 判斷目前像素是否在分數的筆畫上
+    -- 先存進暫存器再給 Process 20 用，縮短組合邏輯路徑。
     -- pixel_en 至少間隔 2 個 i_clk，所以多這一拍不會讓畫面偏移。
     ------------------------------------------------------------------
     process(i_clk, i_rst)
@@ -702,7 +684,7 @@ begin
     end process;
 
     ------------------------------------------------------------------
-    -- Process 20：win_on - 判斷目前像素是否在獲勝文字的筆畫上
+    -- Process 19：win_on - 判斷目前像素是否在獲勝文字的筆畫上
     ------------------------------------------------------------------
     win_first <= 0 when score_left = 9 else 1;
 
@@ -728,7 +710,7 @@ begin
     end process;
 
     ------------------------------------------------------------------
-    -- Process 21：畫面顏色輸出 (計分列 / 板子 / 球 / 中線 / 背景 / 獲勝文字)
+    -- Process 20：畫面顏色輸出 (計分列 / 板子 / 球 / 中線 / 背景 / 獲勝文字)
     ------------------------------------------------------------------
     process(i_clk, i_rst)
     begin
